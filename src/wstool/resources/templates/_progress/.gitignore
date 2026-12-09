@@ -1,0 +1,16 @@
+# wstool metadata repo — track only top-level metadata.
+# Worktrees, symlinks, scratch dirs, and any other source content are excluded.
+# Anchored with leading `/` so the rules apply only at workspace root.
+
+/*
+
+!/.gitignore
+!/PROGRESS.md
+!/CLAUDE.md
+!/.workspace.json
+!/.claude/
+!/.ai/
+# agentsync sync outputs (tracked so workspace is self-contained)
+!/.github/
+!/AGENTS.md
+

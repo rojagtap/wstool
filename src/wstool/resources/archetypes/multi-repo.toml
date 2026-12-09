@@ -1,0 +1,14 @@
+name = "multi-repo"
+description = "Work on a local web application and API together"
+template = "multi-repo"
+scratch_dirs = ["notes"]
+
+[[sources]]
+type = "gitw"
+source = "~/projects/web"
+target_name = "web"
+
+[[sources]]
+type = "gitw"
+source = "~/projects/api"
+target_name = "api"

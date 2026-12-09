@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wstool"
+version = "0.1.0"
+description = "One feature folder for Git worktrees across repos, with a progress file for your next Claude Code session."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/rojagtap/multi-repo-worktree-cli#readme"
+Repository = "https://github.com/rojagtap/multi-repo-worktree-cli"
+Issues = "https://github.com/rojagtap/multi-repo-worktree-cli/issues"
+
+[project.scripts]
+workspace = "wstool.cli:main"
+wstool = "wstool.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wstool = ["resources/archetypes/*.toml", "resources/templates/**/*", "resources/templates/**/.*", "resources/templates/**/.claude/commands/*.md"]

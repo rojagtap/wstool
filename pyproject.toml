@@ -3,7 +3,7 @@ requires = ["setuptools==80.9.0", "wheel==0.45.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wstool"
+name = "multi-repo-worktree-cli"
 version = "0.1.0"
 description = "One feature folder for Git worktrees across repos, with a progress file for your next Claude Code session."
 readme = "README.md"
@@ -12,9 +12,9 @@ license = "MIT"
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/rojagtap/multi-repo-worktree-cli#readme"
-Repository = "https://github.com/rojagtap/multi-repo-worktree-cli"
-Issues = "https://github.com/rojagtap/multi-repo-worktree-cli/issues"
+Homepage = "https://github.com/rojagtap/wstool#readme"
+Repository = "https://github.com/rojagtap/wstool"
+Issues = "https://github.com/rojagtap/wstool/issues"
 
 [project.scripts]
 workspace = "wstool.cli:main"

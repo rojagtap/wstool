@@ -1,5 +1,6 @@
 {
   "name": "wstool",
+  "artifact": "multi-repo-worktree-cli",
   "version": "0.1.0",
   "commands": [
     "workspace",

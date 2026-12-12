@@ -17,6 +17,14 @@ A feature folder fixes both:
 - **Memory between sessions.** `PROGRESS.md` holds the feature's current state: goal, status, decisions, rejected options, open questions, reviewer feedback, links. The `/progress` command rewrites it and commits it, so `git log -p PROGRESS.md` shows how the feature got here.
 - **Fewer tokens.** Agents spend far less time exploring: in my sessions the Explore subagents mostly disappeared.
 
+**The next day.** Open a fresh session in the same folder and keep going. No need to reopen yesterday's chat.
+
+**Save progress before you stop.** Run `/progress` in Claude Code. It proposes a rewrite of `PROGRESS.md`, shows you the diff, and after you approve, commits it in the workspace repo. For example: "API validation is done. Kept it on the server so both clients share the same rules. Next: test the error state in the web app."
+
+![A real Claude Code session in the feature folder: Claude makes a small change, then /progress rewrites PROGRESS.md with the status, decisions and next step. After your OK it commits it, and git log shows the progress history. Working time is sped up.](docs/media/progress.gif)
+
+To see how the feature got here, run `git log -p PROGRESS.md` in the workspace folder.
+
 When the feature ships, remove the folder, or keep it for later maintenance.
 
 ## Install
@@ -77,12 +85,6 @@ The folder has its own small Git repo for `CLAUDE.md`, `PROGRESS.md` and workspa
 > Add the error state for an expired card.
 
 The agent already knows where the form lives, which API it calls, and what was decided yesterday.
-
-**Save progress before you stop.** Run `/progress` in Claude Code. It proposes a rewrite of `PROGRESS.md`, shows you the diff, and after you approve, commits it in the workspace repo. For example: "API validation is done. Kept it on the server so both clients share the same rules. Next: test the error state in the web app."
-
-![A real Claude Code session in the feature folder: Claude makes a small change, then /progress rewrites PROGRESS.md with the status, decisions and next step. After your OK it commits it, and git log shows the progress history. Working time is sped up.](docs/media/progress.gif)
-
-Tomorrow, open a fresh session in the same folder and keep going. No need to reopen yesterday's chat. To see how the feature got here, run `git log -p PROGRESS.md` in the workspace folder.
 
 ## Keep the worktrees current
 

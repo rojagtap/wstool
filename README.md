@@ -2,6 +2,8 @@
 
 Work across multiple repos and group Git worktrees by feature. Put everything one feature needs in one folder: worktrees for the repos you change, links to the repos you only read, and a `CLAUDE.md` and `PROGRESS.md` about this feature. Every new agent session starts already briefed, so it stops re-exploring your repos.
 
+The briefing and the `/progress` command are made for Claude Code. Create the workspace with `--agentsync` and Codex and GitHub Copilot CLI get them too, through the separate AgentSync tool (not tested end to end yet). The folders and worktrees are plain folders and Git, so they work with any agent, OpenCode included. See [which agent gets what](#which-agent-gets-what).
+
 ![Create a feature folder with the picker: two repos as worktrees, the docs as a link. Write the feature briefing into CLAUDE.md. A fresh Claude Code session then knows the feature and the next file to change.](docs/media/workspace.gif)
 
 ## Why
@@ -113,10 +115,23 @@ From inside the workspace, this fetches `origin` and rebases each clean worktree
 
 - **Paths.** Workspaces go under `~/workspaces` by default. Set `WSTOOL_WORKSPACE` or pass `--workspace PATH`. `WSTOOL_SOURCE_ROOT` (default `~/projects`) is where the repo picker looks.
 - **Linked folders are not read-only.** Edits through a link change the original files.
-- **Other agents.** The briefing is a `CLAUDE.md` and `/progress` is a Claude Code command. To get the same instructions in Codex and Copilot, create the workspace with `--agentsync` (needs the separate [AgentSync](DEPENDENCIES.md) binary; `python3 install.py --with-agentsync` can fetch a pinned, verified one).
+- **Other agents.** The briefing is a `CLAUDE.md` and `/progress` is a Claude Code command. To get the same instructions in Codex and Copilot CLI, create the workspace with `--agentsync` (needs the separate [AgentSync](DEPENDENCIES.md) binary; `python3 install.py --with-agentsync` can fetch a pinned, verified one). See the table below.
 - **Moving chats depends on Claude Code's file layout.** `adopt-sessions` moves files under `~/.claude/projects/`. Back up first. `fzf` is optional.
 - **Removal deletes local history.** `workspace rm` removes the workspace repo with its progress history. Check `workspace show <name>` first. `--force` can discard uncommitted work and delete local branches.
 - **Not all-or-nothing.** A failed setup, rebase or removal can leave partial changes.
+
+## Which agent gets what
+
+| | Claude Code | Codex | Copilot CLI | OpenCode |
+|---|---|---|---|---|
+| Feature folder, worktrees, links, `rebase` | yes | yes | yes | yes |
+| Briefing read at session start | yes (`CLAUDE.md`) | with `--agentsync`, untested | with `--agentsync`, untested | not set up |
+| `/progress` command | yes | with `--agentsync`, untested | with `--agentsync`, untested | no |
+| `adopt-sessions` / `return-sessions` | yes | no | no | no |
+
+- **Without `--agentsync`** the workspace has only `CLAUDE.md` and a Claude Code command. Any agent can still read `CLAUDE.md` and `PROGRESS.md` if you ask it to: "Read CLAUDE.md and PROGRESS.md first."
+- **With `--agentsync`** wstool keeps the briefing in `.ai/src/AGENTS.md` and the command in `.ai/src/commands/`, and runs `agentsync init --tools claude,copilot,codex` and `agentsync sync`. AgentSync then writes each agent's own files. How AgentSync turns `/progress` into something Codex and Copilot CLI can run is up to AgentSync. wstool's tests do not cover the `--agentsync` path yet.
+- **OpenCode** is not in the tools wstool passes to AgentSync.
 
 ## Docs and development
 

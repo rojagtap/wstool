@@ -1,23 +1,21 @@
 # wstool: one folder per feature, across all your repos
 
-Work across multiple repos and group Git worktrees by feature. Put everything one feature needs in one folder: worktrees for the repos you change, links to the repos you only read, and a `CLAUDE.md` and `PROGRESS.md` about this feature. Every new agent session starts already briefed, so it stops re-exploring your repos.
+Yesterday you added checkout validation to the API. Today you open a fresh session to show the error in the web app. Why explain the feature, the two repos and yesterday's decisions all over again?
 
-The briefing and the `/progress` command are made for Claude Code. Create the workspace with `--agentsync` and Codex and GitHub Copilot CLI get them too, through the separate AgentSync tool (not tested end to end yet). The folders and worktrees are plain folders and Git, so they work with any agent, OpenCode included. See [which agent gets what](#which-agent-gets-what).
+wstool groups **Git worktrees for the repos you edit**, links to reference repos, and two short files in one folder. `CLAUDE.md` explains the feature. `PROGRESS.md` says where you stopped and what's next. Start a second feature in its own folder, even if it touches the same repos.
+
+The folders work with any editor or agent. Claude Code gets a built-in `/progress` command. [See the options for Codex, Copilot CLI and OpenCode](#which-agent-gets-what).
 
 ![Create a feature folder with the picker: two repos as worktrees, the docs as a link. Write the feature briefing into CLAUDE.md. A fresh Claude Code session then knows the feature and the next file to change.](docs/media/workspace.gif)
 
 ## Why
 
-Real features often span several repos: a backend, a web app, a docs site, a shared library. And you often work on several features at once.
-
-Git worktrees solve part of this: each feature gets its own branch checkout without touching your main one. But with coding agents there is a second problem. Open an agent inside the backend repo and it knows only the backend. You have to point it to the web app and the docs, it explores them, and the next session explores them again. Each repo's own `CLAUDE.md` describes the whole repo, not the feature you're working on. So every session starts with you explaining the feature, and the agent re-reading code it already read yesterday.
-
-A feature folder fixes both:
+A Git worktree gives you a checkout of one repo on another branch. A feature can span several repos. wstool keeps those checkouts together and gives the feature its own history, separate from the code.
 
 - **Everything in reach.** Repos you change are worktrees on a feature branch. Repos you only need for reference are links to the original folder. The agent sees them all as subfolders.
-- **A briefing for this feature.** The folder has its own `CLAUDE.md`: what the feature is, which folder is which repo, what matters. Every session starts with it, so you just say what to do next.
+- **A briefing for this feature.** The folder has its own `CLAUDE.md`: what the feature is, which folder is which repo, what matters. Open Claude Code in the feature folder so it sees the briefing.
 - **Memory between sessions.** `PROGRESS.md` holds the feature's current state: goal, status, decisions, rejected options, open questions, reviewer feedback, links. The `/progress` command rewrites it and commits it, so `git log -p PROGRESS.md` shows how the feature got here.
-- **Fewer tokens.** Agents spend far less time exploring: in my sessions the Explore subagents mostly disappeared.
+- **Less repeated exploration.** In my Claude Code sessions, the Explore subagents mostly disappeared.
 
 **Save progress before you stop.** Run `/progress` in Claude Code. It proposes a rewrite of `PROGRESS.md`, shows you the diff, and after you approve, commits it in the workspace repo. For example: "API validation is done. Kept it on the server so both clients share the same rules. Next: test the error state in the web app."
 
@@ -66,7 +64,7 @@ A typical folder:
 
 ```text
 checkout/
-├── CLAUDE.md        # the feature briefing, read by every session
+├── CLAUDE.md        # the feature briefing, for Claude Code
 ├── PROGRESS.md      # current state, rewritten by /progress
 ├── api/             # worktree on ws/checkout
 ├── web/             # worktree on ws/checkout
@@ -82,11 +80,11 @@ The folder has its own small Git repo for `CLAUDE.md`, `PROGRESS.md` and workspa
 
 > We're building the new checkout flow: server-side validation in `api/`, the form and error states in `web/`. `docs/` is reference only. Add a short feature briefing to CLAUDE.md: the goal, which folder does what, and the key files.
 
-**Then just give tasks.** Every new session reads the briefing and `PROGRESS.md` first:
+**Then just give tasks.** The briefing asks Claude Code to read `PROGRESS.md` at the start. In a fresh session, try:
 
 > Add the error state for an expired card.
 
-The agent already knows where the form lives, which API it calls, and what was decided yesterday.
+Check whether the agent can find the form and the validation decision without you repeating the repo paths.
 
 **Save before you stop.** Run `/progress` as described under [Save progress before you stop](#why) above.
 
@@ -115,7 +113,7 @@ From inside the workspace, this fetches `origin` and rebases each clean worktree
 
 - **Paths.** Workspaces go under `~/workspaces` by default. Set `WSTOOL_WORKSPACE` or pass `--workspace PATH`. `WSTOOL_SOURCE_ROOT` (default `~/projects`) is where the repo picker looks.
 - **Linked folders are not read-only.** Edits through a link change the original files.
-- **Other agents.** The briefing is a `CLAUDE.md` and `/progress` is a Claude Code command. To get the same instructions in Codex and Copilot CLI, create the workspace with `--agentsync` (needs the separate [AgentSync](DEPENDENCIES.md) binary; `python3 install.py --with-agentsync` can fetch a pinned, verified one). See the table below.
+- **Other agents.** The briefing is a `CLAUDE.md` and `/progress` is a Claude Code command. To generate briefing files for Codex and Copilot CLI, create the workspace with `--agentsync` (needs the separate [AgentSync](DEPENDENCIES.md) binary; `python3 install.py --with-agentsync` can fetch a pinned, verified one). See the table below.
 - **Moving chats depends on Claude Code's file layout.** `adopt-sessions` moves files under `~/.claude/projects/`. Back up first. `fzf` is optional.
 - **Removal deletes local history.** `workspace rm` removes the workspace repo with its progress history. Check `workspace show <name>` first. `--force` can discard uncommitted work and delete local branches.
 - **Not all-or-nothing.** A failed setup, rebase or removal can leave partial changes.
@@ -125,12 +123,12 @@ From inside the workspace, this fetches `origin` and rebases each clean worktree
 | | Claude Code | Codex | Copilot CLI | OpenCode |
 |---|---|---|---|---|
 | Feature folder, worktrees, links, `rebase` | yes | yes | yes | yes |
-| Briefing read at session start | yes (`CLAUDE.md`) | with `--agentsync`, untested | with `--agentsync`, untested | not set up |
-| `/progress` command | yes | with `--agentsync`, untested | with `--agentsync`, untested | no |
+| Briefing | `CLAUDE.md` | `AGENTS.md` with AgentSync | `.github/copilot-instructions.md` with AgentSync | not targeted |
+| Progress update | `/progress` command | `command-progress` skill with AgentSync | `progress.prompt.md` with AgentSync | no dedicated setup |
 | `adopt-sessions` / `return-sessions` | yes | no | no | no |
 
 - **Without `--agentsync`** the workspace has only `CLAUDE.md` and a Claude Code command. Any agent can still read `CLAUDE.md` and `PROGRESS.md` if you ask it to: "Read CLAUDE.md and PROGRESS.md first."
-- **With `--agentsync`** wstool keeps the briefing in `.ai/src/AGENTS.md` and the command in `.ai/src/commands/`, and runs `agentsync init --tools claude,copilot,codex` and `agentsync sync`. AgentSync then writes each agent's own files. How AgentSync turns `/progress` into something Codex and Copilot CLI can run is up to AgentSync. wstool's tests do not cover the `--agentsync` path yet.
+- **With `--agentsync`** wstool keeps the briefing in `.ai/src/AGENTS.md` and the command in `.ai/src/commands/`, and runs `agentsync init --tools claude,copilot,codex` and `agentsync sync`. AgentSync then writes each agent's own files. AgentSync 0.47.0 generates `.claude/commands/progress.md`, `.agents/skills/command-progress/SKILL.md` and `.github/prompts/progress.prompt.md`. These are different formats. File generation was checked, not invocation in Codex or Copilot CLI. Don't assume `/progress` works there.
 - **OpenCode** is not in the tools wstool passes to AgentSync.
 
 ## Docs and development
@@ -140,6 +138,6 @@ From inside the workspace, this fetches `origin` and rebases each clean worktree
 
 ## More tools for working with coding agents
 
-- [Local Agent Fleet](https://github.com/rojagtap/fleet): one command for every coding agent you use. Sessions message each other and start each other as subagents across vendors.
-- [agent-context-kit](https://github.com/rojagtap/agent-context-kit): start every session with less context. MCP servers off by default, hidden skills, hooks instead of long instructions.
+- [Local Agent Fleet](https://github.com/rojagtap/fleet): let one agent ask an open session for help or start a worker in any of four coding CLIs.
+- [agent-context-kit](https://github.com/rojagtap/agent-context-kit): choose which MCP servers and skills to load in Claude Code and Codex.
 - [designmap](https://github.com/rojagtap/designmap): keep track of the low-level design while your agent writes the code.
